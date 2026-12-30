@@ -1,0 +1,120 @@
+{
+ "schema": 2,
+ "id": "op1f-1.7.3-silent-scroll",
+ "device": "OP-1 Field",
+ "firmware_version": "1.7.3+0",
+ "cpu": "bf703",
+ "about": [
+  "The seven places where the pack `silent scroll` changes OS 1.7.3+0 of the OP-1 Field. No byte of the firmware is in this file.",
+  "tools/table_build.py writes silent_scroll_table.s from it."
+ ],
+ "stock_sha256": "d134eb1ac7ad88e8370d988329cd5d7419f016005b1d269034f9cf7166fad0ec",
+ "stock_bytes": 2079016,
+ "module_base": "0x8d2e4234",
+ "reserved_bytes": 2097152,
+ "patches": [
+  {
+   "address": "0x8c0b1c14",
+   "length": 8,
+   "sum": "0xc6027487",
+   "group": "silent scroll",
+   "name": "In the hand-over of a turned knob: the call for the object that takes it, and the two moves behind."
+  },
+  {
+   "address": "0x8c0b1b64",
+   "length": 8,
+   "sum": "0x334de704",
+   "group": "silent scroll",
+   "name": "In the hand-over of a key down with shift held: the same call and moves."
+  },
+  {
+   "address": "0x8c0bef48",
+   "length": 8,
+   "sum": "0x88644db8",
+   "group": "silent scroll",
+   "name": "The entry of the browser's function for a key up."
+  },
+  {
+   "address": "0x8fc31f60",
+   "length": 8,
+   "sum": "0x5896e34b",
+   "group": "silent scroll",
+   "name": "The entry of the list's function that hides its second column or shows it again."
+  },
+  {
+   "address": "0x8fc343c8",
+   "length": 8,
+   "sum": "0xd4a3f2c9",
+   "group": "silent scroll",
+   "name": "In the drawing of the list, before its picture is drawn: the ground of the first selection shown or not."
+  },
+  {
+   "address": "0x8fc343e8",
+   "length": 8,
+   "sum": "0xfe1d5924",
+   "group": "silent scroll",
+   "name": "In the drawing of the list: the address of the bytes that choose CANCEL and OK, or CREATE."
+  },
+  {
+   "address": "0x8fc34400",
+   "length": 8,
+   "sum": "0x5081c597",
+   "group": "silent scroll",
+   "name": "In the drawing of the list: the address of the byte that chooses NAME and DEL."
+  }
+ ],
+ "image": [],
+ "tables": [
+  {
+   "file": "examples/silent-scroll/silent_scroll_table.s",
+   "part": "silent scroll",
+   "symbol": "op1f_boot_table",
+   "entries": [
+    {
+     "address": "0x8c0b1c14",
+     "form": "call",
+     "target": "silent_scroll_turn_place",
+     "does": "Over the browser, a turn with shift goes to ours; any other goes where it went."
+    },
+    {
+     "address": "0x8c0b1b64",
+     "form": "call",
+     "target": "silent_scroll_key_place",
+     "does": "A key that acts on the list or leaves it loads the waiting choice first."
+    },
+    {
+     "address": "0x8c0bef48",
+     "form": "jump",
+     "target": "silent_scroll_up",
+     "room": "silent_scroll_up_room",
+     "copies": 8,
+     "does": "Shift let go loads the choice; every key goes on through the room."
+    },
+    {
+     "address": "0x8fc31f60",
+     "form": "jump",
+     "target": "silent_scroll_column",
+     "does": "In place of the whole function: the column stays while shift is held."
+    },
+    {
+     "address": "0x8fc343c8",
+     "form": "call",
+     "target": "silent_scroll_look_place",
+     "does": "While shift is held the selections are drawn the other way round."
+    },
+    {
+     "address": "0x8fc343e8",
+     "form": "load",
+     "target": "silent_scroll_words_2",
+     "does": "The unit reads our two bytes in place of its own: with shift, CREATE or nothing."
+    },
+    {
+     "address": "0x8fc34400",
+     "form": "load",
+     "target": "silent_scroll_words_3",
+     "does": "The unit reads our byte in place of its own: with shift, neither NAME nor DEL."
+    }
+   ]
+  }
+ ]
+}
