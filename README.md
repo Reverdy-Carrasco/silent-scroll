@@ -31,7 +31,7 @@ While SHIFT is held:
 
 ## Install
 
-The pack was built and tested with the `base.pack` of open-field commit `f30430a`.
+The pack was built and tested with the `base.pack` of open-field commit `f5b478f`.
 
 1. Copy [`out/silent scroll.pack`](out/silent%20scroll.pack) into `user/pk/`.
 2. Restart the unit.
@@ -53,7 +53,9 @@ Effects, engines, LFOs and sequencers from other packs scroll like the unit's ow
 
 ## State
 
-**Version 2, 30 December 2026: first public release. Validated on a real OP-1 Field**, after tests in the [op1emu](https://github.com/atticusmas/op1emu) emulator.
+**Version 3, 30 December 2026. Validated on a real OP-1 Field**, after tests in the [op1emu](https://github.com/atticusmas/op1emu) emulator.
+
+It works as version 2 does. The pack no longer carries eight bytes that matched the firmware, and it checks the list again before it loads.
 
 Checked in the emulator:
 
@@ -61,7 +63,8 @@ Checked in the emulator:
 - the engine, effect and LFO in memory do not change while you scroll, and change once on release;
 - notes held or played while scrolling, renaming, deleting, creating a folder;
 - quick scrolling at the unit's own timing (`--timing unit`);
-- 27 other packs together, none left out.
+- version 2 with 27 other packs together, none left out;
+- version 3 with fx train, lfo, tape recall, 8 tracks, sidechain, maestro and vtape: the lists of sounds, effects (TRAIN included) and LFOs.
 
 ## How it works
 
@@ -80,7 +83,7 @@ python3 -I tools/pack_build.py build3 \
     --out "out/silent scroll.pack"
 ```
 
-Built with open-field commit `f30430a` and open-xy commit `f10f6bd`.
+Built with open-field commit `f5b478f` and open-xy commit `f10f6bd`.
 
 No firmware binary is in this repository.
 

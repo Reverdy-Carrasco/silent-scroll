@@ -62,6 +62,7 @@ extern const u8 silent_scroll_up_room[] OP1F_NAMED("silent_scroll_up_room");
 
 static u32 place(u32 knob) { return FN(u32 (*)(u32, u32), 0x0402058cu)(W(knob + AT), W(knob + UNIT)); }   // the ROM's divide
 static const FwRow* row_of(u32 r) { return ((const FwRows*)W(ROWS))->begin + r; }
+static bool no_rows() { const FwRows* rows = (const FwRows*)W(ROWS); return rows == 0 || rows->begin == rows->end; }
 static u32 children(const FwRow* r) { u32 n = 0; for (const FwChild* p = r->begin; p != r->end; ++p) ++n; return n; }
 static bool folder(const FwRow* r) { return r->id == NO_ID; }       // a row that is nothing by itself: only what is in it loads
 
@@ -182,6 +183,7 @@ static void commit() {
     walk.on = false;
     if (!same) return;                                              // the list was closed or changed under it
     const u32 row = walk.row; const int child = walk.child;
+    if (child != (int)NONE && (u32)child >= children(row_of(row))) return;     // its presets are fewer now
     W(c + KNOB_ROW + AT) = walk.row_at;
     W(c + KNOB_CHILD + TOP) = walk.child_top;
     W(c + KNOB_CHILD + AT) = walk.child_at;
@@ -222,7 +224,7 @@ static const u32* const taker = taker_table;
 // A knob turned (4 to 7 with shift): the object to hand it to. Ours for the browser with shift.
 extern "C" u32 silent_scroll_taker(u32 knob) {
     u32 c = CURRENT();
-    if (c != (u32)BROWSER || W(ROWS) == 0u || B(c + EDITING) != 0u) return c;
+    if (c != (u32)BROWSER || no_rows() || B(c + EDITING) != 0u) return c;
     if (knob < 4u) { commit(); return CURRENT(); }
     return (u32)&taker;
 }

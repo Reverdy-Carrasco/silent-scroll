@@ -34,7 +34,8 @@ silent_scroll_key_place:
 .size silent_scroll_key_place, .-silent_scroll_key_place
 
 /* In the drawing of the list: P3 its screen, R4 0 or 1. Called over the unit's last three instructions before it draws the
- * picture, which show the ground of the first selection or not: they are done again here, last. */
+ * picture, which show the ground of the first selection or not. The firmware goes on with P1 that ground, and R1 1 when R4 is 0:
+ * both are made here, last. */
 .global silent_scroll_look_place
 .type silent_scroll_look_place, STT_FUNC
 silent_scroll_look_place:
@@ -44,9 +45,9 @@ silent_scroll_look_place:
     CALL silent_scroll_look;
     SP += 12;
     RETS = [SP++];
-    P1 = [P3 + 0x7c];
     CC = R4 == 0;
     R1 = CC;
+    P1 = [P3 + 0x7c];
     RTS;
 .size silent_scroll_look_place, .-silent_scroll_look_place
 

@@ -1,3 +1,4 @@
 {"changes": [
+  {"version": 3, "date": "2026-12-30", "items": ["Works the same as version 2. A little safer if a list changes while you scroll."]},
   {"version": 2, "date": "2026-12-30", "items": ["First release: hold SHIFT to scroll through sounds, engines, effects, LFOs and sequencers without loading them. Release SHIFT to load."]}
 ]}
