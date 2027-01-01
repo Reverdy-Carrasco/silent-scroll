@@ -9,9 +9,11 @@ Open a list of sounds, engines, effects, LFOs or sequencers. Hold `shift` and tu
 - `blue`: the left column
 - `ochre`: the right column
 
-![The list with shift held: the selection is black on blue and black on ochre](docs/images/shift.png)
+![The list with shift held: the selection is black on blue and black on ochre, and the folder of the loaded sound is white](docs/images/shift.png)
 
 The selection turns solid while `shift` is held. Nothing loads.
+
+What is still loaded stays `white`, so you always see what you are hearing.
 
 ## Load
 

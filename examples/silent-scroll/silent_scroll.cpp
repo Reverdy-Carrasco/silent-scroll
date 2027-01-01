@@ -11,8 +11,9 @@
 // (fx presets, lfo presets, sequencer presets, slot presets), loads as it does for a turn made by hand.
 //
 // What shows it. While shift is held the second column stays, where the unit hides it, and the selection of both columns
-// is drawn the other way round: the ground in the colour of the letters around it, the letters black. Under the list only
-// what answers with shift is left: CREATE, in a list that has folders.
+// is drawn the other way round: the ground in the colour of the letters around it, the letters black. What is still loaded
+// keeps its light letters, under the cursor or not, until shift goes up. Under the list only what answers with shift is
+// left: CREATE, in a list that has folders.
 //
 // Threads. The list and its knobs on the key thread, inside the unit's own handling of a key or a knob; the look on the
 // display thread, inside the unit's own drawing of the list.
@@ -66,19 +67,27 @@ static bool no_rows() { const FwRows* rows = (const FwRows*)W(ROWS); return rows
 static u32 children(const FwRow* r) { u32 n = 0; for (const FwChild* p = r->begin; p != r->end; ++p) ++n; return n; }
 static bool folder(const FwRow* r) { return r->id == NO_ID; }       // a row that is nothing by itself: only what is in it loads
 
+// A row with none of its children chosen: is it what is loaded? Not a folder that has some: nothing of it is.
+static bool row_loaded(u32 r) {
+    const FwRows* rows = (const FwRows*)W(ROWS);
+    if (rows == 0 || r >= (u32)((u32)rows->end - (u32)rows->begin) / (u32)sizeof(FwRow)) return false;
+    return !folder(rows->begin + r) || rows->begin[r].begin == rows->begin[r].end;
+}
+
 // What is chosen on a row: one of its children, from 0, or NONE: the row itself, or nothing yet.
 enum { NONE = -1 };
 struct Walk {
     bool on;
     u32 rows, first, last, observer;                                // the list it is about
     u32 row_at, child_at, child_top;                                // the knobs when it began, and what was chosen
-    u8 chosen;
+    u8 chosen, loaded;                                              // `loaded`: the row it began on is (part of) what is loaded
     u32 from; int from_child;
     u32 row; int child;                                             // where the cursor is now
     int push;                                                       // steps against the first child, or towards it
     u32 left_row, left_child;                                       // the knobs as we left them
 };
 static Walk walk;
+static volatile u8 turning;                                         // a knob is being handled: the knobs are not as we left them yet
 
 static bool same_list() {
     const FwRows* rows = (const FwRows*)W(ROWS);
@@ -95,6 +104,7 @@ static void begin() {
     walk.from = walk.row = place(c + KNOB_ROW);
     walk.from_child = walk.chosen != 0u && children(row_of(walk.from)) != 0u ? (int)place(c + KNOB_CHILD) : (int)NONE;
     walk.child = walk.from_child;
+    walk.loaded = walk.from_child != (int)NONE || row_loaded(walk.from) ? 1 : 0;
     walk.push = 0;
     walk.on = true;
 }
@@ -154,7 +164,9 @@ static void turn_children(int turn) {
 }
 static void silent_turn(void*, u32 knob, int turn) {
     const u32 c = BROWSER;
-    if (!same_list()) {
+    const bool same = same_list();
+    turning = same ? 1 : 0;
+    if (!same) {
         if (B(c + DELETING) != 0u) NOT_DELETING(c);                 // it was for the one left now
         begin();
     }
@@ -162,6 +174,7 @@ static void silent_turn(void*, u32 knob, int turn) {
     else turn_children(turn);
     walk.left_row = W(c + KNOB_ROW + AT);
     walk.left_child = W(c + KNOB_CHILD + AT);
+    turning = 0;
 }
 
 // ---- Shift let go -----------------------------------------------------------------------------------------------------
@@ -245,7 +258,7 @@ extern "C" u32 silent_scroll_up(u32 c, u32 key) {
 
 #define SHIFT() FN(u32 (*)(), 0x8fc24ca4u)()
 enum : u32 { TYPING = 0x848d3c56u, UNIT_ASKS = 0x84c97391u, UNIT_WORDS = 0x848d3c55u, TEXTS_NEW = 0x84c97393u };
-enum : u32 { BLACK = 0xff000000u, BLUE = 0x84c96ad0u, OCHRE = 0x84c96ae0u, TOP_ROW = 0x84c97374u, TOP_CHILD = 0x84c97378u };
+enum : u32 { BLACK = 0xff000000u, BLUE = 0x84c96ad0u, OCHRE = 0x84c96ae0u, LIGHT = 0x84c96ae8u, TOP_ROW = 0x84c97374u, TOP_CHILD = 0x84c97378u };
 // The list's screen: its nine labels a column, the grounds of the two selections, the row and the child under the cursor.
 enum : u32 { LABELS_ROW = 0x14, LABELS_CHILD = 0x38, GROUND_ROW = 0x7c, GROUND_CHILD = 0x80, AT_ROW = 0xb0, AT_CHILD = 0xb4, LINES = 9 };
 enum : u32 { SHOWN = 0x5c, FILL = 0x70, INK = 0x74, FILLS = 0x64 };
@@ -275,6 +288,16 @@ static u32 fill_of(u32 screen, u32 node) {
     return at < W(picture + FILLS + 4u) ? at : 0u;
 }
 
+// The letters of one line of a column, if it is on the screen. The unit writes all nine again at each frame.
+static void ink(u32 screen, u32 k, u32 which, u32 colour) {
+    u32 line = which - W(k ? TOP_CHILD : TOP_ROW);
+    if (line >= (u32)LINES) return;
+    u32 label = W(screen + (k ? LABELS_CHILD : LABELS_ROW) + line * 4u);
+    if (label != 0u) W(label + INK) = colour;
+}
+// Something was scrolled over since the last load, in the list on the screen.
+static bool scrolling() { return walk.on && (turning != 0u || same_list()); }
+
 static void look(u32 screen, u32 k, bool on) {
     Ground* g = &ground[k];
     u32 node = W(screen + (k ? GROUND_CHILD : GROUND_ROW));
@@ -286,11 +309,15 @@ static void look(u32 screen, u32 k, bool on) {
     if (!on || paint == 0u) return;
     if (g->paint == 0u) { g->colour = W(paint); g->paint = paint; }
     W(paint) = W(k ? OCHRE : BLUE);
-    if (k != 0u && B(node + SHOWN) == 0u) return;                   // none of the second column is chosen
-    u32 line = W(screen + (k ? AT_CHILD : AT_ROW)) - W(k ? TOP_CHILD : TOP_ROW);
-    if (line >= (u32)LINES) return;
-    u32 label = W(screen + (k ? LABELS_CHILD : LABELS_ROW) + line * 4u);
-    if (label != 0u) W(label + INK) = BLACK;                        // the unit writes all nine again at each frame
+    const u32 row = W(screen + AT_ROW), at = W(screen + (k ? AT_CHILD : AT_ROW));
+    const bool shown = k == 0u || B(node + SHOWN) != 0u;            // one of the second column is under the cursor, or none
+    if (shown) ink(screen, k, at, BLACK);
+    // What is loaded: where the scrolling began, or with none begun, what the cursor stands on.
+    if (!scrolling()) {
+        u32 second = W(screen + GROUND_CHILD);
+        if (k != 0u ? shown : (second != 0u && B(second + SHOWN) != 0u) || row_loaded(row)) ink(screen, k, at, W(LIGHT));
+    } else if (k == 0u) { if (walk.loaded != 0u) ink(screen, 0, walk.from, W(LIGHT)); }
+    else if (row == walk.from && walk.from_child != (int)NONE) ink(screen, 1, (u32)walk.from_child, W(LIGHT));
 }
 
 // In the drawing of the list, once the unit has placed and coloured everything, before it draws the picture.

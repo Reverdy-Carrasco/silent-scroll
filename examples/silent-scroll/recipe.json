@@ -1,7 +1,7 @@
 {
-  "about": "In the lists of sounds, engines, effects, LFOs and sequencers, hold shift and turn the blue or ochre knob: the cursor moves, drawn black on its colour, and nothing loads. Let shift go: the one under the cursor loads.",
+  "about": "In the lists of sounds, engines, effects, LFOs and sequencers, hold shift and turn the blue or ochre knob: the cursor moves, drawn black on its colour, what is loaded keeps its light letters, and nothing loads. Let shift go: the one under the cursor loads.",
   "name": "silent scroll",
-  "version": 3,
+  "version": 4,
   "interface": 1,
   "build": "build_silent_scroll",
   "sources": [

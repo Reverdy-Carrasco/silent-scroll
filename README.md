@@ -6,7 +6,7 @@ In stock, the lists load every item you scroll over. With this pack, the sound y
 
 | SHIFT held: nothing loads | SHIFT released: the selection loads |
 |---|---|
-| ![The selection black on blue and black on ochre](docs/images/shift.png) | ![The same selection, with the unit's usual look](docs/images/released.png) |
+| ![The selection black on blue and black on ochre, the folder of the loaded sound in white](docs/images/shift.png) | ![The same selection, with the unit's usual look](docs/images/released.png) |
 
 *Captured in the op1emu emulator.*
 
@@ -25,6 +25,7 @@ Without SHIFT, the lists work as in stock. There is no option and no page.
 While SHIFT is held:
 
 - the selection is drawn in black on solid blue or solid ochre;
+- what is still loaded keeps its white text, in both columns, under the selection or not. In the right column you see it when its row on the left is selected;
 - the right column stays visible (stock hides it in some lists);
 - NAME, DEL, CANCEL and OK are hidden, because those keys do something else with SHIFT. They come back when you release it;
 - CREATE (SHIFT + T1) stays in lists that have folders.
@@ -53,9 +54,9 @@ Effects, engines, LFOs and sequencers from other packs scroll like the unit's ow
 
 ## State
 
-**Version 3, 30 December 2026. Validated on a real OP-1 Field**, after tests in the [op1emu](https://github.com/atticusmas/op1emu) emulator.
+**Version 4, 2 January 2027. Validated on a real OP-1 Field**, after tests in the [op1emu](https://github.com/atticusmas/op1emu) emulator.
 
-It works as version 2 does. The pack no longer carries eight bytes that matched the firmware, and it checks the list again before it loads.
+New in version 4: what is still loaded stays white while SHIFT is held. Only the drawing changed. Scrolling, loading and the places in the firmware are those of version 3.
 
 Checked in the emulator:
 
@@ -64,6 +65,7 @@ Checked in the emulator:
 - notes held or played while scrolling, renaming, deleting, creating a folder;
 - quick scrolling at the unit's own timing (`--timing unit`);
 - version 2 with 27 other packs together, none left out;
+- version 4 in every list above, with fx presets, lfo presets, sequencer presets and slot presets; the list of sounds also at the unit's own timing;
 - version 3 with fx train, lfo, tape recall, 8 tracks, sidechain, maestro and vtape: the lists of sounds, effects (TRAIN included) and LFOs.
 
 ## How it works

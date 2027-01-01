@@ -21,6 +21,8 @@ If the list was closed or changed in between, the selection is dropped.
 
 Just before the list's picture is drawn, the pack swaps the fill of the two selections and blackens the selected names. The original fills are kept and put back when SHIFT goes up.
 
+What is still loaded is then written in the firmware's own light grey: the row and the item where scrolling began, or, before any turn, those under the cursor. A folder with none of its items chosen is not marked, since nothing in it is loaded.
+
 ## Places
 
 | Address | Form | Role |
